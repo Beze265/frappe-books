@@ -149,6 +149,16 @@ function getReportSidebar() {
     route: '/report/GeneralLedger',
     items: [
       {
+        label: t`Pharmacy VAT Register`,
+        name: 'pharmacy-vat',
+        route: '/report/PharmacyVAT',
+      },
+      {
+        label: t`Pharmacy Withholding Register`,
+        name: 'pharmacy-withholding',
+        route: '/report/PharmacyWithholding',
+      },
+      {
         label: t`General Ledger`,
         name: 'general-ledger',
         route: '/report/GeneralLedger',

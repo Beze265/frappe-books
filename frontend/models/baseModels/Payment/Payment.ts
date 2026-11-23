@@ -4,6 +4,7 @@ import { getDocStatusListColumn, getLedgerLinkAction } from 'models/helpers';
 import { Field } from 'schemas/types';
 import { getValue } from 'src/frappe/api';
 import { FrappeDoc } from 'src/frappe/document';
+import { isDocValueTruthy } from 'src/frappe/docValues';
 import { PaymentFor } from '../PaymentFor/PaymentFor';
 import { TaxSummary } from 'models/invoices/TaxSummary';
 import { AccountFieldEnum, PaymentTypeEnum } from './types';
@@ -151,7 +152,17 @@ export class Payment extends FrappeDoc {
   };
 
   static getActions(fyo: Fyo): Action[] {
-    return [getLedgerLinkAction(fyo)];
+    return [
+      getLedgerLinkAction(fyo),
+      {
+        label: 'Record receipt / remittance',
+        condition: (doc) => !!doc.submitted && !doc.cancelled &&
+          isDocValueTruthy(doc.get('custom_pharmacy_wht_amount')) && doc.canWrite,
+        action: async (doc) => {
+          window.open('/app/books-payment/' + encodeURIComponent(doc.frappeName), '_blank', 'noopener');
+        },
+      },
+    ];
   }
 
   static getListViewSettings(): ListViewSettings {
