@@ -154,6 +154,11 @@ function getReportSidebar() {
         route: '/report/PharmacyVAT',
       },
       {
+        label: t`Pharmacy Monthly Withholding`,
+        name: 'pharmacy-monthly-withholding',
+        route: '/report/PharmacyMonthlyWithholding',
+      },
+      {
         label: t`Pharmacy Withholding Register`,
         name: 'pharmacy-withholding',
         route: '/report/PharmacyWithholding',

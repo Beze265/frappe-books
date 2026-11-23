@@ -5,6 +5,11 @@
         <MobileReportSwitcher :title="title" />
       </template>
       <template v-if="canOpen" #mobile>
+        <DropdownWithActions
+          v-if="reportClassName === 'PharmacyMonthlyWithholding' && report"
+          :actions="report.getActions()"
+          :label="t`Actions`"
+        />
         <FrappeButton
           variant="ghost"
           size="md"
