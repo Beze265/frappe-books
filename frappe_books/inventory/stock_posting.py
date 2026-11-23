@@ -156,6 +156,8 @@ def _serial_status(transaction, row, cancel):
 def _post_stock_value(transaction):
 	"""Post the value the transaction's stock ledger entries moved against its counter account."""
 	value = valuation.transaction_stock_value(transaction)
+	for hook in frappe.get_hooks("books_stock_posting_offsets"):
+		value -= as_decimal(frappe.get_attr(hook)(transaction))
 	if value == 0:
 		return
 	_validate_value_direction(transaction, value)

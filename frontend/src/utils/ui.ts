@@ -14,7 +14,7 @@ import { ModelNameEnum } from 'models/types';
 import { Schema } from 'schemas/types';
 import { handleErrorWithDialog } from 'src/errorHandling';
 import { getCount, type Filter } from 'src/frappe/api';
-import { getModel } from 'src/frappe/registry';
+import { getField, getModel } from 'src/frappe/registry';
 import { newFrappeDoc } from 'src/frappe/documents';
 import { fyo } from 'src/initFyo';
 import router from 'src/router';
@@ -190,6 +190,12 @@ export function getActionsForDoc(doc?: FrappeDoc): Action[] {
 
   const actions: Action[] = [
     ...getActions(doc),
+    {
+      label: t`Allocate Additional Costs`,
+      condition: () => doc.schemaName === ModelNameEnum.PurchaseReceipt && doc.isSubmitted &&
+        !doc.isCancelled && !doc.return_against && !!getField('PurchaseInvoice', 'custom_pharmacy_contract_base'),
+      action: () => window.location.assign('/desk/allocate-additional-costs/new-allocate-additional-costs?receipt=' + encodeURIComponent(String(doc.name))),
+    },
     getDuplicateAction(doc),
     getNewAction(doc),
     getDeleteAction(doc),
