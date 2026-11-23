@@ -2,6 +2,9 @@
 # See license.txt
 
 from decimal import Decimal
+from types import SimpleNamespace
+from unittest import TestCase
+from unittest.mock import patch
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -425,3 +428,26 @@ def make_closing_shift(opening, counted_cash):
 
 def cash_amounts(shift):
 	return next(row for row in shift.closing_amounts if row.payment_method == "Cash")
+
+
+class TestClosingPaymentMethods(TestCase):
+	def reconcile(self, opening_amounts, transactions, closing_amounts=()):
+		from frappe_books.frappe_books.doctype.books_pos_closing_shift.books_pos_closing_shift import BooksPosClosingShift
+		module = "frappe_books.frappe_books.doctype.books_pos_closing_shift.books_pos_closing_shift"
+		opening = SimpleNamespace(opening_date=now_datetime(), owner="Administrator", opening_amounts=opening_amounts)
+		closing = SimpleNamespace(opening_shift="test-opening", closing_amounts=list(closing_amounts))
+		closing.set = lambda field, values: setattr(closing, field, values)
+		with patch(module + ".frappe.get_doc", return_value=opening), patch(module + ".transacted_amounts", return_value=transactions):
+			BooksPosClosingShift.set_closing_amounts(closing)
+		return closing.closing_amounts
+
+	def test_cash_sales_with_empty_opening_rows(self):
+		rows = self.reconcile([], {"Cash": Decimal("3370")})
+		self.assertEqual(len(rows), 1)
+		self.assertEqual((rows[0].payment_method, rows[0].opening_amount, rows[0].expected_amount), ("Cash", 0, 3370))
+
+	def test_new_payment_method_keeps_the_counted_amount(self):
+		counted = frappe._dict(name="bank-count", payment_method="Bank", closing_amount=200)
+		rows = self.reconcile([frappe._dict(payment_method="Cash", amount=0)], {"Cash": 495, "Bank": 200}, [counted])
+		self.assertEqual([r.payment_method for r in rows], ["Cash", "Bank"])
+		self.assertEqual((rows[1].name, rows[1].expected_amount, rows[1].difference_amount), ("bank-count", 200, 0))
