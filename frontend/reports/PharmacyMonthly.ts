@@ -7,8 +7,8 @@ import { call } from 'src/web/api';
 import { showDialog } from 'src/utils/interactive';
 import { handleErrorWithDialog } from 'src/errorHandling';
 
-const months = ['Meskerem', 'Tikimt', 'Hidar', 'Tahsas', 'Tir', 'Yekatit',
-  'Megabit', 'Miazia', 'Ginbot', 'Sene', 'Hamle', 'Nehase', 'Pagumen'];
+export const ethiopianTaxMonths = ['Meskerem', 'Tikimt', 'Hidar', 'Tahsas', 'Tir', 'Yekatit',
+  'Megabit', 'Miazia', 'Ginbot', 'Sene', 'Hamle', 'Nehase'];
 
 export class PharmacyMonthlyWithholding extends Report {
   static title = 'Pharmacy Monthly Withholding';
@@ -44,7 +44,7 @@ export class PharmacyMonthlyWithholding extends Report {
     return [
       { fieldname: 'ethiopianYear', fieldtype: 'Int', label: 'Withholding Year (E.C.)', required: true },
       { fieldname: 'ethiopianMonth', fieldtype: 'Select', label: 'Withholding Month', required: true,
-        options: months.map((label, index) => ({ label, value: String(index + 1) })) },
+        options: ethiopianTaxMonths.map((label, index) => ({ label, value: String(index + 1) })) },
       { fieldname: 'viewMode', fieldtype: 'Select', label: 'View', default: 'Supplier summary',
         options: ['Supplier summary', 'Payment details'].map(value => ({ label: value, value })) },
       { fieldname: 'party', fieldtype: 'Link', target: 'Party', label: 'Supplier', placeholder: 'Supplier' },
@@ -63,7 +63,7 @@ export class PharmacyMonthlyWithholding extends Report {
         if (!this.bankAccount) throw new Error('Choose the remittance bank account first.');
         await showDialog({
           title: 'Prepare monthly withholding remittance?',
-          detail: `Create or open a draft journal for all unremitted deductions in ${months[Number(this.ethiopianMonth) - 1]} ${this.ethiopianYear} E.C. This includes all suppliers for that month. Enter the official receipts before preparing it.`,
+          detail: `Create or open a draft journal for all unremitted deductions in ${ethiopianTaxMonths[Number(this.ethiopianMonth) - 1]} ${this.ethiopianYear} E.C. This includes all suppliers for that month. Enter the official receipts before preparing it.`,
           buttons: [
             { label: 'Cancel', action: () => null, isEscape: true },
             { label: 'Prepare draft', isPrimary: true, action: async () => {

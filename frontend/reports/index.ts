@@ -1,3 +1,4 @@
+import { PharmacyMonthlyVAT } from './PharmacyMonthlyVAT';
 import { PharmacyMonthlyWithholding } from './PharmacyMonthly';
 import { PharmacyVAT, PharmacyWithholding } from './PharmacyTax';
 import { BalanceSheet } from './BalanceSheet/BalanceSheet';
@@ -10,6 +11,7 @@ import { StockBalance } from './inventory/StockBalance';
 import { StockLedger } from './inventory/StockLedger';
 
 export const reports = {
+  PharmacyMonthlyVAT,
   PharmacyMonthlyWithholding,
   PharmacyVAT,
   PharmacyWithholding,

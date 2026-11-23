@@ -6,7 +6,7 @@
       </template>
       <template v-if="canOpen" #mobile>
         <DropdownWithActions
-          v-if="reportClassName === 'PharmacyMonthlyWithholding' && report"
+          v-if="['PharmacyMonthlyWithholding', 'PharmacyMonthlyVAT'].includes(reportClassName) && report"
           :actions="report.getActions()"
           :label="t`Actions`"
         />
