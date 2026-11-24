@@ -21,8 +21,8 @@ const errorClassByType: Record<string, ErrorClass | undefined> = {
   LinkExistsError: LinkValidationError,
   MandatoryError,
   TimestampMismatchError: ConflictError,
-  QueryDeadlockError: ConflictError,
-  QueryTimeoutError: ConflictError,
+  QueryDeadlockError: ValidationError,
+  QueryTimeoutError: ValidationError,
 };
 
 const errorClassByStatus: Record<number, ErrorClass | undefined> = {
