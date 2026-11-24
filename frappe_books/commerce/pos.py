@@ -42,6 +42,11 @@ def pos_profile():
 	"""Return the POS profile of the user's open shift, else that of POS Settings."""
 	shift = open_shift_name()
 	profile = shift and frappe.db.get_value("Books Pos Opening Shift", shift, "pos_profile")
+	if not profile:
+		for hook in frappe.get_hooks("books_user_pos_profile"):
+			profile = frappe.get_attr(hook)()
+			if profile:
+				break
 	return profile or frappe.db.get_single_value("Books Pos Settings", "pos_profile")
 
 

@@ -283,7 +283,8 @@ export default defineComponent({
       this.profiles = (
         await getAllDocuments('Books Pos Profile', { fields: ['name'] })
       ).map(({ name }) => name as string);
-      const profile = fyo.singles.POSSettings?.pos_profile;
+      const shared = fyo.singles.POSSettings?.pos_profile;
+      const profile = shared && this.profiles.includes(shared) ? shared : this.profiles[0];
       if (this.posShiftDoc && profile) {
         await this.posShiftDoc.set('pos_profile', profile);
       }

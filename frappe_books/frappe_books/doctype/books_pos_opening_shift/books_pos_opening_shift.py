@@ -16,6 +16,7 @@ from frappe_books.commerce.pos import (
 	make_cash_journal,
 	open_shift_name,
 	pos_profile,
+	pos_profile,
 	validate_cash_rows,
 )
 from frappe_books.permissions import check_preview_permission
@@ -72,7 +73,7 @@ class BooksPosOpeningShift(StatusMixin, Document):
 	def set_pos_profile(self):
 		"""A shift sells with the profile POS Settings names, unless the cashier picks another."""
 		if not self.pos_profile:
-			self.pos_profile = frappe.db.get_single_value("Books Pos Settings", "pos_profile")
+			self.pos_profile = pos_profile()
 
 	def set_opening_cash_amount(self):
 		"""The counted cash, if any, is the first cash method's opening amount."""
