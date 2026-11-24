@@ -1,4 +1,6 @@
 import { t } from 'fyo';
+import { call } from 'src/web/api';
+import type { StockQuantity } from './availability';
 import { ValidationError } from 'fyo/utils/errors';
 import { ItemQtyMap } from 'src/components/POS/types';
 import { safeParseFloat } from 'utils/index';
@@ -16,7 +18,10 @@ export async function getPOSInventory(): Promise<string | undefined> {
 
 /** Stock of each item, and of each of its batches, at the POS location. */
 export async function getItemQtyMap(items?: string[]): Promise<ItemQtyMap> {
-  const rows = await getStockQuantities(await getPOSInventory(), items);
+  const query = globalThis.window?.frappe?.boot?.books_pos_stock_query;
+  const rows = query
+    ? await call<StockQuantity[]>(query, { items })
+    : await getStockQuantities(await getPOSInventory(), items);
   const itemQtyMap: ItemQtyMap = {};
   for (const { item, batch, quantity } of rows) {
     itemQtyMap[item] ??= { availableQty: 0 };
@@ -37,6 +42,9 @@ export async function getPOSBatchQuantity(
     return 0;
   }
 
+  if (globalThis.window?.frappe?.boot?.books_pos_stock_query) {
+    return (await getItemQtyMap([item]))[item]?.[batch] ?? 0;
+  }
   const inventory = await getPOSInventory();
   return inventory ? await getBatchQuantity(item, batch, inventory) : 0;
 }

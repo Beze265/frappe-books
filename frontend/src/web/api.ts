@@ -137,6 +137,8 @@ declare global {
         /** Added by the Books page from the user's language. */
         layout_direction?: 'ltr' | 'rtl';
         developer_mode?: number;
+        books_pos_stock_query?: string;
+        books_dispensing_batch_query?: string;
         versions?: Record<string, string | undefined>;
         user?: BootUserPermissions & { name?: string };
         user_info?: Record<string, { fullname?: string }>;

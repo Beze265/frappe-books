@@ -19,6 +19,7 @@
           required: true,
           filters: [['item', '=', itemCode]],
         }"
+        :pos-batch-item="itemCode"
         :value="selectedBatch"
         :border="true"
         :show-label="true"

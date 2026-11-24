@@ -1,5 +1,7 @@
 <script>
 import { t } from 'fyo';
+import { call } from 'src/web/api';
+import { toFrappeValue } from 'src/frappe/values';
 import { getLinkDisplayValue, searchFrappeLink } from 'src/frappe/link';
 import { getModel, getSchema } from 'src/frappe/registry';
 import { newFrappeDoc } from 'src/frappe/documents';
@@ -31,6 +33,7 @@ export default {
   props: {
     focusInput: Boolean,
     showClearButton: Boolean,
+    posBatchItem: String,
   },
   async created() {
     if (this.focusInput) {
@@ -75,6 +78,22 @@ export default {
       );
     },
     async getSuggestions(keyword = '') {
+      const query = window.frappe?.boot?.books_dispensing_batch_query;
+      const parent = this.doc?.parentdoc;
+      const issuingRow = ['SalesInvoice', 'Shipment'].includes(parent?.schemaName)
+        && !parent.return_against && !(parent.schemaName === 'SalesInvoice' && parent.back_reference);
+      if (query && this.df.target === 'Batch' && (this.posBatchItem || issuingRow)) {
+        const batches = await call(query, {
+          item: this.posBatchItem || this.doc.item,
+          txt: keyword, limit: LINK_PAGE_LENGTH,
+          is_pos: Boolean(this.posBatchItem || parent?.is_pos),
+          location: parent?.schemaName === 'Shipment' ? this.doc.location : undefined,
+          posting_date: parent?.date ? toFrappeValue(parent.date, parent.fieldMap.date, fyo) : undefined,
+        });
+        return batches.map(({ name, expiry_date }) => ({
+          label: name, value: name, description: this.t`Expires ${expiry_date}`,
+        }));
+      }
       const filters = this.filtersDisabled ? null : await this.getFilters();
       let options = await this.getOptions(keyword, filters);
       options = sortByFuzzyMatch(keyword, options, (item) => [item.label]);

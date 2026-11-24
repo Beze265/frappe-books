@@ -190,6 +190,8 @@
           filters: [['item', '=', row.item]],
         }"
         size="medium"
+        :pos-batch-item="row.parentdoc?.return_against ? undefined : row.item"
+        :doc="row"
         :value="row.batch"
         :border="true"
         :show-label="true"
