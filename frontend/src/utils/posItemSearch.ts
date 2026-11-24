@@ -107,6 +107,12 @@ export function findScannedPOSItem<T extends ScannableItem>(
   settings?: BarcodeSettings
 ): ScannedItem<T> | undefined {
   const weighed = parseWeightBarcode(code, settings);
+  const matches = items.filter((candidate) =>
+    getSearchValues(candidate).some((value) => normalize(value) === normalize(code))
+  );
+  if (matches.length > 1) {
+    throw new Error('This code matches multiple items. Ask the inventory manager to correct the codes.');
+  }
   const item =
     findByBarcode(items, code, weighed) ?? findExactPOSItem(items, code);
   if (!item) {
@@ -135,7 +141,7 @@ function findByBarcode<T extends ScannableItem>(
     );
   }
 
-  if (code.length === 12) {
+  if ([8, 12, 13, 14].includes(code.length)) {
     return items.find((item) => item.barcode === code);
   }
 }

@@ -46,9 +46,9 @@ export class Item extends FrappeDoc {
   // The server checks these too; mirrored to show the message at the field.
   validations: ValidationMap = {
     barcode: (value: DocValue) => {
-      if (value && !(value as string).match(/^\d{12}$/)) {
+      if (value && !(value as string).match(/^(?:\d{8}|\d{12,14})$/)) {
         throw new ValidationError(
-          this.fyo.t`Barcode must be exactly 12 digits.`
+          this.fyo.t`Barcode must contain 8, 12, 13 or 14 digits.`
         );
       }
     },

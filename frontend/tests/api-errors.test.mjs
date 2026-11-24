@@ -109,3 +109,10 @@ test("a signed-in user's refusal stays an error", async () => {
   const result = await getRedirect(call('method'));
   assert.deepEqual(result, { href: undefined, settled: true });
 });
+
+test('a database conflict becomes a recoverable checkout message', async () => {
+  respondWith(500, 'QueryDeadlockError');
+  const error = await call('method').catch((error) => error);
+  assert.ok(error instanceof errors.ConflictError);
+  assert.match(error.message, /Another till/);
+});

@@ -135,3 +135,14 @@ test('a POS scan keeps the text typed while its item was added', async () => {
   await POS.methods.handleItemSearch.call(pos, '890000000001', true);
   assert.equal(pos.itemSearchTerm, '8900');
 });
+
+test('retail codes preserve leading zeroes across supported formats', () => {
+  for (const barcode of ['12345670', '012345678905', '5901234123457', '15901234123454']) {
+    const item = { ...eggs, barcode };
+    assert.equal(findScannedPOSItem([item], barcode).item, item);
+  }
+});
+test('ambiguous scanned codes ask for a master data correction', () => {
+  assert.throws(() => findScannedPOSItem([{ ...eggs, barcode: '012345678905' },
+    { ...rice, barcode: '012345678905' }], '012345678905'), /multiple items/);
+});

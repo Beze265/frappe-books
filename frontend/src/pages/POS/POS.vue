@@ -850,6 +850,12 @@ export default defineComponent({
         await this.afterTransaction();
         await this.setItems();
       } catch (error) {
+        // Submission and payment share one server transaction. Reconcile the saved
+        // invoice before the cashier can decide whether another payment is needed.
+        if (this.sinvDoc.name && !this.sinvDoc.notInserted) {
+          await this.sinvDoc.load().catch(() => undefined);
+        }
+        await this.setItems().catch(() => undefined);
         showToast({
           type: 'error',
           message: getErrorMessage(error as Error),

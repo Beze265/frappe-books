@@ -21,6 +21,8 @@ const errorClassByType: Record<string, ErrorClass | undefined> = {
   LinkExistsError: LinkValidationError,
   MandatoryError,
   TimestampMismatchError: ConflictError,
+  QueryDeadlockError: ConflictError,
+  QueryTimeoutError: ConflictError,
 };
 
 const errorClassByStatus: Record<number, ErrorClass | undefined> = {
@@ -68,6 +70,9 @@ export function getServerError(
   excType?: string,
   status?: number
 ): Error {
+  if (['QueryDeadlockError', 'QueryTimeoutError'].includes(excType ?? '')) {
+    message = 'Another till updated these records. Review current stock and the saved invoice before retrying.';
+  }
   const ServerError =
     errorClassByType[excType ?? ''] ?? errorClassByStatus[status ?? 0];
   return ServerError ? new ServerError(message, false) : new Error(message);

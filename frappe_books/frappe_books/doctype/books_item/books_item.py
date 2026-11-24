@@ -86,8 +86,9 @@ class BooksItem(Document):
 		self.validate_stock_settings()
 		self.validate_accounts()
 		validate_hsn_codes([self])
-		if self.barcode and not re.fullmatch(r"[0-9]{12}", self.barcode):
-			frappe.throw(_("Barcode must contain exactly 12 digits."))
+		self.barcode = self.barcode or None
+		if self.barcode and not re.fullmatch(r"(?:[0-9]{8}|[0-9]{12,14})", self.barcode):
+			frappe.throw(_("Barcode must contain 8, 12, 13 or 14 digits."))
 		self.validate_unit_conversions()
 		self.validate_series()
 
