@@ -18,6 +18,7 @@ import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router';
 import { isDesktopOnly } from './mobile/availability';
 import { historyState, settingsDialog } from './utils/refs';
 import { isMobile } from './utils/viewport';
+import { setBooksTabTitle } from './utils/tabTitle';
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -187,7 +188,8 @@ router.beforeEach((to, from) => {
   }
 });
 
-router.afterEach(() => {
+router.afterEach((to, _from, failure) => {
+  if (!failure) setBooksTabTitle(to);
   const state = history.state as HistoryState;
   historyState.forward = !!state.forward;
   historyState.back = !!state.back;
