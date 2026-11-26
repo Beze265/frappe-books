@@ -149,22 +149,22 @@ function getReportSidebar() {
     route: '/report/GeneralLedger',
     items: [
       {
-        label: t`Pharmacy VAT Register`,
+        label: t`VAT Register`,
         name: 'pharmacy-vat',
         route: '/report/PharmacyVAT',
       },
       {
-        label: t`Pharmacy Monthly VAT`,
+        label: t`Monthly VAT`,
         name: 'pharmacy-monthly-vat',
         route: '/report/PharmacyMonthlyVAT',
       },
       {
-        label: t`Pharmacy Monthly Withholding`,
+        label: t`Monthly Withholding`,
         name: 'pharmacy-monthly-withholding',
         route: '/report/PharmacyMonthlyWithholding',
       },
       {
-        label: t`Pharmacy Withholding Register`,
+        label: t`Withholding Register`,
         name: 'pharmacy-withholding',
         route: '/report/PharmacyWithholding',
       },

@@ -74,7 +74,8 @@ function formatFloat(value: unknown, fyo: Fyo): string {
 
 function toDatetime(value: unknown): DateTime | null {
   if (typeof value === 'string') {
-    return DateTime.fromISO(value);
+    // Script Reports can return MariaDB-style local timestamps.
+    return DateTime.fromISO(value.replace(/^(\d{4}-\d{2}-\d{2}) /, '$1T'));
   } else if (value instanceof Date) {
     return DateTime.fromJSDate(value);
   } else if (typeof value === 'number') {
@@ -92,15 +93,11 @@ function formatDatetime(value: unknown, fyo: Fyo): string {
   const dateFormat =
     (fyo.singles.SystemSettings?.date_format as string) ?? DEFAULT_DATE_FORMAT;
   const dateTime = toDatetime(value);
-  if (!dateTime) {
+  if (!dateTime?.isValid) {
     return '';
   }
 
   const formattedDatetime = dateTime.toFormat(`${dateFormat} HH:mm:ss`);
-
-  if (value === 'Invalid DateTime') {
-    return '';
-  }
 
   return formattedDatetime;
 }
@@ -114,14 +111,11 @@ function formatDate(value: unknown, fyo: Fyo): string {
     (fyo.singles.SystemSettings?.date_format as string) ?? DEFAULT_DATE_FORMAT;
 
   const dateTime = toDatetime(value);
-  if (!dateTime) {
+  if (!dateTime?.isValid) {
     return '';
   }
 
   const formattedDate = dateTime.toFormat(dateFormat);
-  if (value === 'Invalid DateTime') {
-    return '';
-  }
 
   return formattedDate;
 }

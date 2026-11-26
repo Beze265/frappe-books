@@ -1,5 +1,6 @@
 <template>
   <OwnerDashboard v-if="ownerDashboard" />
+  <StaffDashboard v-else-if="workspaceRole" :role="workspaceRole" />
   <div v-else class="flex min-h-0 flex-col">
     <PageHeader :title="t`Dashboard`">
       <template #mobile>
@@ -61,6 +62,7 @@ import { ModelNameEnum } from 'models/types';
 import PageHeader from 'src/components/PageHeader.vue';
 import Cashflow from './Cashflow.vue';
 import OwnerDashboard from './OwnerDashboard.vue';
+import StaffDashboard from './StaffDashboard.vue';
 import Expenses from './Expenses.vue';
 import InvoiceCards from './InvoiceCards.vue';
 import MobileCreateMenu from './MobileCreateMenu.vue';
@@ -74,6 +76,7 @@ export default {
   name: 'Dashboard',
   components: {
     OwnerDashboard,
+    StaffDashboard,
     FrappeScrollArea,
     PageHeader,
     Cashflow,
@@ -93,6 +96,7 @@ export default {
       isMobile,
       canRead,
       ownerDashboard: !!window.frappe?.boot?.books_owner_dashboard,
+      workspaceRole: window.frappe?.boot?.books_workspace_role,
     };
   },
   data() {

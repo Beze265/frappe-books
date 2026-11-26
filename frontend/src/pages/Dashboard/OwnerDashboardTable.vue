@@ -5,7 +5,11 @@
         <h2>{{ title }}</h2>
         <p v-if="description">{{ description }}</p>
       </div>
-      <button v-if="rows.length" class="table-button" @click="download">
+      <button
+        v-if="rows.length && exportable"
+        class="table-button"
+        @click="download"
+      >
         Export CSV
       </button>
     </header>
@@ -83,11 +87,13 @@ const props = withDefaults(
     columns: OwnerColumn[];
     emptyText?: string;
     reviewable?: boolean;
+    exportable?: boolean;
   }>(),
   {
     emptyText: 'No records need attention.',
     description: '',
     reviewable: false,
+    exportable: true,
   }
 );
 defineEmits<{ review: [row: Record<string, any>] }>();

@@ -14,6 +14,14 @@
             {{ loading ? 'Refreshing…' : 'Refresh' }}
           </button>
         </header>
+        <nav class="owner-shortcuts" aria-label="Workspace shortcuts">
+          <a href="/books/list/PurchaseInvoice">Purchase Invoices ↗</a>
+          <a href="/books/list/Payment">Payments ↗</a>
+          <a href="/desk/pharmacy-branch-transfer">Branch Transfers ↗</a>
+          <a href="/books/report/StockBalance">Stock Balance ↗</a>
+          <a href="/books/report/ProfitAndLoss">Profit and Loss ↗</a>
+          <a href="/books/report/PharmacyMonthlyVAT">Monthly VAT ↗</a>
+        </nav>
         <form class="filters" @submit.prevent="load">
           <label
             >Store / branch<select v-model="filters.location">
@@ -194,13 +202,20 @@
                   :data="data.expiry_exposure"
                   x="location"
                   :stacked="true"
-                  :y="['expired', 'days30', 'days60', 'days90']"
+                  :y="expiryKeys"
                   :series-config="expirySeries"
                   :y-axis="{ format: compact }"
                 />
               </div>
               <div class="chart-footer">
-                <span
+                <label style="display: inline; min-width: 0; flex: none"
+                  ><input
+                    v-model="showLater"
+                    type="checkbox"
+                    style="width: auto; height: auto"
+                  />
+                  Include over 90 days</label
+                ><span
                   >Expired
                   <strong>{{ money(data.summary.expired_value) }}</strong></span
                 ><span
@@ -470,7 +485,16 @@ const cards = computed(() => {
     },
   ];
 });
+const showLater = ref(false);
+const expiryKeys = computed(() => [
+  'expired',
+  'days30',
+  'days60',
+  'days90',
+  ...(showLater.value ? ['later'] : []),
+]);
 const expirySeries = {
+  later: { label: 'Over 90 days', color: '#5c718b', stack: 'expiry' },
   expired: { label: 'Expired', color: '#bd4a42', stack: 'expiry' },
   days30: { label: '0–30 days', color: '#da873e', stack: 'expiry' },
   days60: { label: '31–60 days', color: '#c3a64a', stack: 'expiry' },
@@ -620,7 +644,17 @@ const detailPanels = computed(() => {
     return [
       {
         title: 'Expiry details',
-        rows: d.details.expiry,
+        rows: showLater.value
+          ? d.details.stock
+              .filter(
+                (r) =>
+                  r.days != null &&
+                  Number(r.days) > 90 &&
+                  Number(r.quantity) > 0 &&
+                  r.store_type !== 'Transit'
+              )
+              .concat(d.details.expiry)
+          : d.details.expiry,
         columns: expiryColumns,
         description:
           'Includes expired and undated batches alongside the next-90-day stock.',
@@ -740,6 +774,22 @@ onActivated(() => {
 });
 </script>
 <style scoped>
+.owner-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.owner-shortcuts a {
+  border: 1px solid var(--owner-border);
+  border-radius: 7px;
+  padding: 8px 11px;
+  font-size: 12px;
+  color: var(--owner-link);
+  background: var(--owner-surface);
+}
+.owner-shortcuts a:hover {
+  text-decoration: underline;
+}
 .owner-shell {
   --owner-surface: #fff;
   --owner-soft: #f1f6f6;
