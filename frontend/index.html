@@ -17,18 +17,24 @@
       media="(prefers-color-scheme: dark)"
     />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Books" />
-    <link rel="manifest" href="/assets/frappe_books/pwa/manifest.json" />
+    <meta
+      name="apple-mobile-web-app-title"
+      content="{{ (books_branding.name or 'Books') | e }}"
+    />
+    <link
+      rel="manifest"
+      href="{{ (books_branding.manifest or '/assets/frappe_books/pwa/manifest.json') | e }}"
+    />
     <link
       rel="icon"
-      href="/assets/frappe_books/pwa/icon.svg"
-      type="image/svg+xml"
+      href="{{ (books_branding.favicon or '/assets/frappe_books/pwa/icon.svg') | e }}"
+      type="{{ 'image/png' if books_branding.favicon else 'image/svg+xml' }}"
     />
     <link
       rel="apple-touch-icon"
-      href="/assets/frappe_books/pwa/apple-touch-icon.png"
+      href="{{ (books_branding.touch_icon or '/assets/frappe_books/pwa/apple-touch-icon.png') | e }}"
     />
-    <title>Frappe Books</title>
+    <title>{{ (books_branding.name or 'Frappe Books') | e }}</title>
   </head>
   <body class="bg-surface-base">
     <div id="app"></div>

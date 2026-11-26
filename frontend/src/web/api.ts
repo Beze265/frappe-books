@@ -145,6 +145,7 @@ declare global {
         developer_mode?: number;
         books_pos_stock_query?: string;
         books_owner_dashboard?: string;
+        books_branding?: { name: string; favicon: string; logo: string };
         books_workspace_role?: 'Accountant' | 'Pharmacist' | 'Cashier';
         books_dispensing_batch_query?: string;
         versions?: Record<string, string | undefined>;

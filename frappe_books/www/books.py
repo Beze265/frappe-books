@@ -11,4 +11,5 @@ def get_context(context):
 	"""Serve the Books app with the desk's session boot; `boot.books` comes from `extend_bootinfo`."""
 	if frappe.session.user != "Guest" and not has_app_permission():
 		frappe.throw(_("You are not permitted to access this page."), frappe.PermissionError)
+	context.books_branding = frappe.conf.get("books_branding") or frappe._dict()
 	return desk.get_context(context)

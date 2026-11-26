@@ -7,6 +7,8 @@ export type InstallPromptEvent = Event & {
 
 /** The Books logo the site declares (add_to_apps_screen in hooks.py). */
 export function getAppIconUrl(): string {
+  const brandIcon = window.frappe.boot?.books_branding?.logo;
+  if (brandIcon) return brandIcon;
   const books = window.frappe.boot?.app_data?.find(
     ({ app_name }) => app_name === 'frappe_books'
   );
@@ -59,5 +61,7 @@ export function registerServiceWorker() {
 
   navigator.serviceWorker
     .register('/books/sw.js', { scope: '/books/' })
-    .catch((error) => console.error('Books could not install offline support.', error));
+    .catch((error) =>
+      console.error('Books could not install offline support.', error)
+    );
 }

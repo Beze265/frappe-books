@@ -11,7 +11,10 @@ export function useCompanyIdentity() {
   const printSettingsSync = `sync:${ModelNameEnum.PrintSettings}`;
 
   function setCompanyLogo() {
-    companyLogo.value = fyo.singles.PrintSettings?.logo ?? '';
+    companyLogo.value =
+      window.frappe.boot?.books_branding?.logo ??
+      fyo.singles.PrintSettings?.logo ??
+      '';
   }
 
   onMounted(() => {

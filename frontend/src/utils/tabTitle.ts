@@ -3,11 +3,11 @@ import { reports } from 'reports';
 import { getDocTypes } from 'src/frappe/doctypes';
 import type { RouteLocationNormalized } from 'vue-router';
 
-const brand = 'Frappe Books';
 const recordParam = (value: unknown) =>
   typeof value === 'string' ? value : '';
 
 export function setBooksTabTitle(route: RouteLocationNormalized) {
+  const brand = window.frappe?.boot?.books_branding?.name || 'Frappe Books';
   const params = route.params;
   const reportName = recordParam(params.reportClassName || params.reportName);
   const schemaName = recordParam(params.schemaName);
