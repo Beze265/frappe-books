@@ -1,5 +1,6 @@
 <template>
-  <div class="flex min-h-0 flex-col">
+  <OwnerDashboard v-if="ownerDashboard" />
+  <div v-else class="flex min-h-0 flex-col">
     <PageHeader :title="t`Dashboard`">
       <template #mobile>
         <MobileCreateMenu />
@@ -59,6 +60,7 @@ import { ScrollArea as FrappeScrollArea } from 'frappe-ui';
 import { ModelNameEnum } from 'models/types';
 import PageHeader from 'src/components/PageHeader.vue';
 import Cashflow from './Cashflow.vue';
+import OwnerDashboard from './OwnerDashboard.vue';
 import Expenses from './Expenses.vue';
 import InvoiceCards from './InvoiceCards.vue';
 import MobileCreateMenu from './MobileCreateMenu.vue';
@@ -71,6 +73,7 @@ import { isMobile } from 'src/utils/viewport';
 export default {
   name: 'Dashboard',
   components: {
+    OwnerDashboard,
     FrappeScrollArea,
     PageHeader,
     Cashflow,
@@ -86,7 +89,11 @@ export default {
       purchases: fyo.can(ModelNameEnum.PurchaseInvoice, 'read'),
       ledger: fyo.can(ModelNameEnum.AccountingLedgerEntry, 'read'),
     };
-    return { isMobile, canRead };
+    return {
+      isMobile,
+      canRead,
+      ownerDashboard: !!window.frappe?.boot?.books_owner_dashboard,
+    };
   },
   data() {
     return { period: 'This Year' };

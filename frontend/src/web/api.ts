@@ -71,7 +71,8 @@ export function getServerError(
   status?: number
 ): Error {
   if (['QueryDeadlockError', 'QueryTimeoutError'].includes(excType ?? '')) {
-    message = 'Another till updated these records. Review current stock and the saved invoice before retrying.';
+    message =
+      'Another till updated these records. Review current stock and the saved invoice before retrying.';
   }
   const ServerError =
     errorClassByType[excType ?? ''] ?? errorClassByStatus[status ?? 0];
@@ -143,6 +144,7 @@ declare global {
         layout_direction?: 'ltr' | 'rtl';
         developer_mode?: number;
         books_pos_stock_query?: string;
+        books_owner_dashboard?: string;
         books_dispensing_batch_query?: string;
         versions?: Record<string, string | undefined>;
         user?: BootUserPermissions & { name?: string };
