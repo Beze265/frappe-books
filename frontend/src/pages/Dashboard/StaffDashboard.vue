@@ -64,7 +64,7 @@
               :y-axis="{ format: compact }"
             />
             <BarChart
-              v-else-if="role === 'Pharmacist'"
+              v-else-if="role === 'Pharmacist' || role === 'Salesperson'"
               :data="data.trend"
               x="bucket"
               y="batches"
@@ -106,7 +106,7 @@ import { call } from 'src/web/api';
 import OwnerDashboardTable from './OwnerDashboardTable.vue';
 import { type StaffRole, type Row, workspaces } from './staffWorkspace';
 const props = defineProps<{ role: StaffRole }>();
-const configuration = computed(() => workspaces[props.role]);
+const configuration = computed(() => workspaces[props.role === 'Salesperson' ? 'Pharmacist' : props.role]);
 interface Dashboard {
   role: StaffRole;
   location?: string;
@@ -126,6 +126,7 @@ const chartTitle = computed(
     ({
       Accountant: 'Daily net sales and collections · last 30 days',
       Pharmacist: 'Batch exposure at your branch',
+      Salesperson: 'Batch exposure at your branch',
       Cashier: 'Collections by payment method · current shift',
     })[props.role]
 );
@@ -191,7 +192,7 @@ async function load() {
   error.value = '';
   try {
     data.value = await call<Dashboard>(
-      'pharmacy_customizations.staff_dashboard.get_workspace'
+      window.frappe.boot?.books_staff_dashboard || 'pharmacy_customizations.staff_dashboard.get_workspace'
     );
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e);

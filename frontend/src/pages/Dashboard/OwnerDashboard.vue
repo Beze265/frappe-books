@@ -4,7 +4,7 @@
       <main>
         <header class="owner-heading">
           <div>
-            <p class="eyebrow">PHARMACY OPERATIONS</p>
+            <p class="eyebrow">{{ dashboardLabel }}</p>
             <h1>Owner dashboard</h1>
             <p>
               Sales performance, stock at risk and decisions waiting for you.
@@ -240,7 +240,7 @@
           />
           <OwnerDashboardTable
             title="Replenishment opportunities"
-            :description="`${data.summary.configured_levels} location-specific minimums configured. Admin: open an Item and use Pharmacy Stock Levels. Quantities are in each item’s stock unit; Central Store availability excludes expired, undated, quarantine and transit stock.`"
+            :description="`${data.summary.configured_levels} location-specific minimums configured. Admin: open an Item and set minimum and target quantities. Quantities are in each item’s stock unit; Central Store availability excludes expired, undated, quarantine and transit stock.`"
             :rows="data.details.replenishment"
             :columns="replenishmentColumns"
             empty-text="No configured stock levels are breached. Set minimum and target quantities on Items to monitor more locations."
@@ -493,6 +493,7 @@ const expiryKeys = computed(() => [
   'days90',
   ...(showLater.value ? ['later'] : []),
 ]);
+const dashboardLabel = window.frappe.boot?.books_dashboard_label || 'PHARMACY OPERATIONS';
 const expirySeries = {
   later: { label: 'Over 90 days', color: '#5c718b', stack: 'expiry' },
   expired: { label: 'Expired', color: '#bd4a42', stack: 'expiry' },
@@ -757,7 +758,7 @@ async function saveReview() {
   reviewError.value = '';
   try {
     await call(
-      'pharmacy_customizations.owner_dashboard.review_cash_difference',
+      window.frappe.boot?.books_dashboard_cash_review || 'pharmacy_customizations.owner_dashboard.review_cash_difference',
       { name: reviewRow.value!.name, note: reviewNote.value }
     );
     reviewRow.value = null;

@@ -1,6 +1,6 @@
 import type { OwnerColumn } from './OwnerDashboardTable.vue';
 
-export type StaffRole = 'Accountant' | 'Pharmacist' | 'Cashier';
+export type StaffRole = 'Accountant' | 'Pharmacist' | 'Salesperson' | 'Cashier';
 export type Row = Record<string, string | number | null>;
 const col = (key: string, label: string, link?: string): OwnerColumn => ({
   key,
@@ -56,7 +56,7 @@ interface Workspace {
     emptyText: string;
   }[];
 }
-export const workspaces: Record<StaffRole, Workspace> = {
+export const workspaces: Record<Exclude<StaffRole, 'Salesperson'>, Workspace> = {
   Accountant: {
     subtitle:
       'Collections, outstanding invoices, tax and payments waiting for the owner.',

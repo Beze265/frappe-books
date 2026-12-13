@@ -146,7 +146,10 @@ declare global {
         books_pos_stock_query?: string;
         books_owner_dashboard?: string;
         books_branding?: { name: string; favicon: string; logo: string };
-        books_workspace_role?: 'Accountant' | 'Pharmacist' | 'Cashier';
+        books_workspace_role?: 'Accountant' | 'Pharmacist' | 'Salesperson' | 'Cashier';
+        books_staff_dashboard?: string;
+        books_dashboard_label?: string;
+        books_dashboard_cash_review?: string;
         books_dispensing_batch_query?: string;
         versions?: Record<string, string | undefined>;
         user?: BootUserPermissions & { name?: string };
